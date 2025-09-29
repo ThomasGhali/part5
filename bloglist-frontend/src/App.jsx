@@ -8,11 +8,14 @@ const App = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
+  const [errorMessage, setErrorMessage] = useState(null)
+  const [newBlog, setNewBlog] = useState({title: '', url: '', author: ''})
 
   useEffect(() => {
-    blogService.getAll().then(blogs =>
-      setBlogs( blogs )
-    )
+    blogService
+      .getAll()
+      .then(blogs => setBlogs( blogs ))
+      .catch(error => showError(error.message))
   }, [])
 
   // check saved loggins onMount
@@ -21,8 +24,17 @@ const App = () => {
     if (loggedInUser) {
       const userData = JSON.parse(loggedInUser)
       setUser(userData)
+      blogService.setToken(userData.token)
     }
   }, [])
+
+  const showError = (msg) => {
+      setErrorMessage(msg)
+      console.log(msg)
+      setTimeout(() => setErrorMessage(null), 5000)
+  }
+
+  const getBlogs = () => blogService.getAll().then(blogs => setBlogs( blogs ))
 
   const handleLogin = async event => {
     event.preventDefault()
@@ -33,11 +45,29 @@ const App = () => {
       setUser(user)
       setUsername('')
       setPassword('')
+      blogService.setToken(user.token)
 
-      const blogs = await blogService.getAll()
-      setBlogs(blogs)
+      await getBlogs()
     } catch {
-      console.log('wrong credentials')
+      const errorMsg = 'wrong credentials'
+      showError(errorMsg)
+    }
+  }
+
+  const handleNewBlogInputs = (event) => {
+    const { value, name } = event.target
+    setNewBlog(prev => ({...prev, [name]: value}))
+  }
+
+  const handleCreateBlog = async (event) => {
+    event.preventDefault()
+    try {
+      await blogService.createBlog(newBlog)
+      setNewBlog({title: '', url: '', author: ''})
+      await getBlogs()
+    } catch {
+      const error = 'unable to create new blog'
+      showError(error)
     }
   }
 
@@ -81,6 +111,40 @@ const App = () => {
       <h2>blogs</h2>
       <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
       
+      <h2>Create New</h2>
+      <form onSubmit={handleCreateBlog}>
+        <div>
+          <label>Title: 
+            <input 
+              type="text" 
+              name='title' 
+              onChange={handleNewBlogInputs}
+              value={newBlog.title} 
+            />
+            </label>
+        </div>
+        <div>
+          <label>Author: 
+            <input 
+              type="text" 
+              name='author' 
+              onChange={handleNewBlogInputs}
+              value={newBlog.author} 
+            />
+            </label>
+        </div>
+        <div>
+          <label>URL: 
+            <input 
+              type="text" 
+              name='url' 
+              onChange={handleNewBlogInputs}
+              value={newBlog.url} 
+            />
+            </label>
+        </div>
+        <button>Create</button>
+      </form>
       {blogs.map(blog =>
         <Blog key={blog.id} blog={blog} />
       )}
@@ -88,9 +152,10 @@ const App = () => {
   )
 
   return (
-    <div>
+    <>
+      {errorMessage && <p>{errorMessage}</p>}
       {user === null ? loginForm() : blogListRender()}
-    </div>
+    </>
   )
 }
 
