@@ -2,20 +2,21 @@ import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import Notification from './components/Notification'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
+  const [notification, setNotification] = useState(null)
   const [newBlog, setNewBlog] = useState({title: '', url: '', author: ''})
 
   useEffect(() => {
     blogService
       .getAll()
       .then(blogs => setBlogs( blogs ))
-      .catch(error => showError(error.message))
+      .catch(error => showNotification(error.message))
   }, [])
 
   // check saved loggins onMount
@@ -28,10 +29,9 @@ const App = () => {
     }
   }, [])
 
-  const showError = (msg) => {
-      setErrorMessage(msg)
-      console.log(msg)
-      setTimeout(() => setErrorMessage(null), 5000)
+  const showNotification = (message, isError = true) => {
+      setNotification({message, isError})
+      setTimeout(() => setNotification(null), 5000)
   }
 
   const getBlogs = () => blogService.getAll().then(blogs => setBlogs( blogs ))
@@ -43,14 +43,15 @@ const App = () => {
       const user = await loginService.login({ username, password })
       window.localStorage.setItem('loggedBlogsAppUser', JSON.stringify(user))
       setUser(user)
+      showNotification(`Welcome back ${username}`, false)
       setUsername('')
       setPassword('')
       blogService.setToken(user.token)
 
       await getBlogs()
     } catch {
-      const errorMsg = 'wrong credentials'
-      showError(errorMsg)
+      const errorMsg = 'wrong username or password'
+      showNotification(errorMsg)
     }
   }
 
@@ -63,23 +64,25 @@ const App = () => {
     event.preventDefault()
     try {
       await blogService.createBlog(newBlog)
-      setNewBlog({title: '', url: '', author: ''})
       await getBlogs()
+
+      showNotification(`a new blog ${newBlog.title} by ${newBlog.author} added`, false)
+      setNewBlog({title: '', url: '', author: ''})
     } catch {
       const error = 'unable to create new blog'
-      showError(error)
+      showNotification(error)
     }
   }
 
   const handleLogout = () => {
     window.localStorage.removeItem('loggedBlogsAppUser')
+    showNotification('logged out successfully', false)
     setUser(null)
     setBlogs([])
   }
 
   const loginForm = () => (
     <>
-      <h1>Log in:</h1>
       <form onSubmit={handleLogin}>
         <div>
           <label>
@@ -107,10 +110,7 @@ const App = () => {
   )
 
   const blogListRender = () => (
-    <>
-      <h2>blogs</h2>
-      <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
-      
+    <>      
       <h2>Create New</h2>
       <form onSubmit={handleCreateBlog}>
         <div>
@@ -153,8 +153,18 @@ const App = () => {
 
   return (
     <>
-      {errorMessage && <p>{errorMessage}</p>}
-      {user === null ? loginForm() : blogListRender()}
+      {notification && <Notification notification={notification} />}
+      {user === null 
+        ? <>
+            <h2>Log in:</h2> 
+            {loginForm()}
+          </>
+        : <>
+            <h2>blogs</h2>
+            <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
+            {blogListRender()}
+          </>
+      }
     </>
   )
 }
