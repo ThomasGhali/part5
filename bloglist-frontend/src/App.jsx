@@ -15,13 +15,45 @@ const App = () => {
     )
   }, [])
 
+  // check saved loggins onMount
+  useEffect(() => {
+    const loggedInUser = window.localStorage.getItem('loggedBlogsAppUser')
+    if (loggedInUser) {
+      const userData = JSON.parse(loggedInUser)
+      setUser(userData)
+    }
+  }, [])
+
+  const handleLogin = async event => {
+    event.preventDefault()
+
+    try {
+      const user = await loginService.login({ username, password })
+      window.localStorage.setItem('loggedBlogsAppUser', JSON.stringify(user))
+      setUser(user)
+      setUsername('')
+      setPassword('')
+
+      const blogs = await blogService.getAll()
+      setBlogs(blogs)
+    } catch {
+      console.log('wrong credentials')
+    }
+  }
+
+  const handleLogout = () => {
+    window.localStorage.removeItem('loggedBlogsAppUser')
+    setUser(null)
+    setBlogs([])
+  }
+
   const loginForm = () => (
     <>
       <h1>Log in:</h1>
       <form onSubmit={handleLogin}>
         <div>
           <label>
-            Username thomas1221
+            Username
             <input 
               type="text"
               value={username} 
@@ -31,7 +63,7 @@ const App = () => {
         </div>
         <div>
           <label>
-            Password passcode123
+            Password
             <input 
               type="password"
               value={password} 
@@ -44,23 +76,11 @@ const App = () => {
     </>
   )
 
-  const handleLogin = async event => {
-    event.preventDefault()
-
-    try {
-      const user = await loginService.login({ username, password })
-      setUser(user)
-      setUsername('')
-      setPassword('')
-    } catch {
-      console.log('wrong credentials')
-    }
-  }
-
   const blogListRender = () => (
     <>
       <h2>blogs</h2>
-      <p>{user.name} is logged in</p>
+      <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
+      
       {blogs.map(blog =>
         <Blog key={blog.id} blog={blog} />
       )}
