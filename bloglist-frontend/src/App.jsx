@@ -112,14 +112,18 @@ const App = () => {
         : blog
     ))
   }
-  
-  const blogListRender = () => (
-    <>
-      {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} addLike={addLike} />
-      )}
-    </>
-  )
+
+  const blogListRender = () => {
+    const sortBlogs = [...blogs].sort((blogA, blogB) => blogB.likes - blogA.likes)
+
+    return(
+      <>
+        {sortBlogs.map(blog =>
+          <Blog key={blog.id} blog={blog} addLike={addLike} />
+        )}
+      </>
+    )
+  }
 
   return (
     <>
