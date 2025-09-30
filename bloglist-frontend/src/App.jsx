@@ -32,8 +32,8 @@ const App = () => {
   }, [])
 
   const showNotification = (message, isError = false) => {
-      setNotification({message, isError})
-      setTimeout(() => setNotification(null), 5000)
+    setNotification({ message, isError })
+    setTimeout(() => setNotification(null), 5000)
   }
 
   const getBlogs = () => blogService.getAll().then(blogs => setBlogs( blogs ))
@@ -83,20 +83,20 @@ const App = () => {
         <div>
           <label>
             Username
-            <input 
+            <input
               type="text"
-              value={username} 
-              onChange={({ target }) => setUsername(target.value)} 
+              value={username}
+              onChange={({ target }) => setUsername(target.value)}
             />
           </label>
         </div>
         <div>
           <label>
             Password
-            <input 
+            <input
               type="password"
-              value={password} 
-              onChange={({ target }) => setPassword(target.value)} 
+              value={password}
+              onChange={({ target }) => setPassword(target.value)}
             />
           </label>
         </div>
@@ -106,9 +106,9 @@ const App = () => {
   )
 
   const addLike = (blogId) => {
-    setBlogs(prev => prev.map(blog => 
-      blog.id === blogId 
-        ? {...blog, likes: blog.likes + 1} 
+    setBlogs(prev => prev.map(blog =>
+      blog.id === blogId
+        ? { ...blog, likes: blog.likes + 1 }
         : blog
     ))
   }
@@ -119,11 +119,11 @@ const App = () => {
     return(
       <>
         {sortBlogs.map(blog =>
-          <Blog 
-            key={blog.id} 
-            blog={blog} 
-            addLike={addLike} 
-            showNotification={showNotification} 
+          <Blog
+            key={blog.id}
+            blog={blog}
+            addLike={addLike}
+            showNotification={showNotification}
             setBlogs={setBlogs}
           />
         )}
@@ -134,19 +134,19 @@ const App = () => {
   return (
     <>
       {notification && <Notification notification={notification} />}
-      {user === null 
+      {user === null
         ? <>
-            <h2>Log in:</h2> 
-            {loginForm()}
-          </>
+          <h2>Log in:</h2>
+          {loginForm()}
+        </>
         : <>
-            <h2>blogs</h2>
-            <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
-            <Togglable buttonLabel="Create new blog" ref={blogFormRef}>
-              <BlogForm createBlog={handleCreateBlog} />
-            </Togglable>
-            {blogListRender()}
-          </>
+          <h2>blogs</h2>
+          <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
+          <Togglable buttonLabel="Create new blog" ref={blogFormRef}>
+            <BlogForm createBlog={handleCreateBlog} />
+          </Togglable>
+          {blogListRender()}
+        </>
       }
     </>
   )

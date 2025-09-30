@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState } from 'react'
 import blogService from '../services/blogs'
 
 const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
@@ -36,8 +36,8 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
     <>
       <div style={blogStyle}>
         <div>
-          {blog.title} {blog.author} 
-          <button 
+          {blog.title} {blog.author}
+          <button
             onClick={() => setVisibility(prev => !prev)}
           >
             {visiblity ? 'hide' : 'view'}
@@ -49,7 +49,7 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
           <div>{blog.user.name}</div>
           <button onClick={handleRemove}>Remove</button>
         </div>
-      </div>  
+      </div>
     </>
   )
 }
