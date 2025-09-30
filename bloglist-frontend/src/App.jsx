@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Notification from './components/Notification'
+import Togglable from './components/Togglable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -11,6 +12,7 @@ const App = () => {
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
   const [newBlog, setNewBlog] = useState({title: '', url: '', author: ''})
+  const blogFormRef = useRef()
 
   useEffect(() => {
     blogService
@@ -64,6 +66,7 @@ const App = () => {
     event.preventDefault()
     try {
       await blogService.createBlog(newBlog)
+      blogFormRef.current.toggleVisibility()
       await getBlogs()
 
       showNotification(`a new blog ${newBlog.title} by ${newBlog.author} added`, false)
@@ -109,7 +112,7 @@ const App = () => {
     </>
   )
 
-  const blogListRender = () => (
+  const blogListForm = () => (
     <>      
       <h2>Create New</h2>
       <form onSubmit={handleCreateBlog}>
@@ -145,6 +148,11 @@ const App = () => {
         </div>
         <button>Create</button>
       </form>
+    </>
+  )
+  
+  const blogListRender = () => (
+    <>
       {blogs.map(blog =>
         <Blog key={blog.id} blog={blog} />
       )}
@@ -162,6 +170,9 @@ const App = () => {
         : <>
             <h2>blogs</h2>
             <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
+            <Togglable buttonLabel="Create new blog" ref={blogFormRef}>
+              {blogListForm()}
+            </Togglable>
             {blogListRender()}
           </>
       }
