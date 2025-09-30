@@ -11,7 +11,7 @@ const createBlog = async (newBlog) => {
   const config = {
     headers: { Authorization: token }
   }
-
+  console.log(config)
   const response = await axios.post(baseUrl, newBlog, config)
   return response.data
 }
@@ -37,4 +37,22 @@ const updateBlog = async updatedblog => {
   return response.data
 }
 
-export default { getAll, createBlog, setToken, updateBlog }
+const deleteBlog = async (blogId) => {
+  const baseUrl = `/api/blogs/${blogId}`
+  const config = {
+    headers: { Authorization: token }
+  }
+
+  const response = await axios.delete(baseUrl, config)
+  return response.data
+}
+
+export const blogsService = {
+  getAll,
+  createBlog,
+  setToken,
+  updateBlog,
+  deleteBlog
+}
+
+export default blogsService

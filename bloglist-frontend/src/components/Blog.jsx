@@ -1,7 +1,7 @@
 import { useState } from "react"
 import blogService from '../services/blogs'
 
-const Blog = ({ blog, addLike }) => {
+const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
   const [visiblity, setVisibility] = useState(false)
 
   const blogStyle = {
@@ -19,6 +19,19 @@ const Blog = ({ blog, addLike }) => {
     addLike(blog.id)
   }
 
+  const handleRemove = async () => {
+    if (!window.confirm(`Remove ${blog.title} by ${blog.author}?`)) return
+
+    try {
+      await blogService.deleteBlog(blog.id)
+      setBlogs(prev => prev.filter(b => b.id !== blog.id))
+      showNotification('Blog deleted', true)
+    } catch (error) {
+      const errorMsg = error.status === 401 ? 'User unauthorized to do such action' : error.message
+      showNotification(errorMsg)
+    }
+  }
+
   return (
     <>
       <div style={blogStyle}>
@@ -34,6 +47,7 @@ const Blog = ({ blog, addLike }) => {
           <div>{blog.url}</div>
           <div>Likes: {blog.likes} <button onClick={handleLike}>like</button></div>
           <div>{blog.user.name}</div>
+          <button onClick={handleRemove}>Remove</button>
         </div>
       </div>  
     </>
