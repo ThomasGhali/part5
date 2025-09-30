@@ -21,4 +21,20 @@ const getAll = () => {
   return request.then(response => response.data)
 }
 
-export default { getAll, createBlog, setToken }
+const updateBlog = async updatedblog => {
+  const baseUrl = `/api/blogs/${updatedblog.id}`
+  const { title, author, url, likes, user: { id } } = updatedblog
+  const newBlog = {
+    title,
+    url,
+    author,
+    likes,
+    user: id
+  }
+
+  const response = await axios.put(baseUrl, newBlog)
+
+  return response.data
+}
+
+export default { getAll, createBlog, setToken, updateBlog }

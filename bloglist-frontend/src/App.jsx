@@ -104,11 +104,19 @@ const App = () => {
       </form>
     </>
   )
+
+  const addLike = (blogId) => {
+    setBlogs(prev => prev.map(blog => 
+      blog.id === blogId 
+        ? {...blog, likes: blog.likes + 1} 
+        : blog
+    ))
+  }
   
   const blogListRender = () => (
     <>
       {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} addLike={addLike} />
       )}
     </>
   )
