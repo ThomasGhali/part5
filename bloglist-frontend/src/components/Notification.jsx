@@ -1,6 +1,6 @@
 const Notification = ({ notification }) => {
   const { message, isError } = notification
-  const type = isError ? 'error' : 'success'
+  const type = isError ? 'success' : 'error'
 
   return <div className={`notification ${type}`}>{message}</div>
 }

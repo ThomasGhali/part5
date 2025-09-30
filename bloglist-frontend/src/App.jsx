@@ -4,6 +4,7 @@ import blogService from './services/blogs'
 import loginService from './services/login'
 import Notification from './components/Notification'
 import Togglable from './components/Togglable'
+import BlogForm from './components/BlogForm'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -11,7 +12,6 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
-  const [newBlog, setNewBlog] = useState({title: '', url: '', author: ''})
   const blogFormRef = useRef()
 
   useEffect(() => {
@@ -31,7 +31,7 @@ const App = () => {
     }
   }, [])
 
-  const showNotification = (message, isError = true) => {
+  const showNotification = (message, isError = false) => {
       setNotification({message, isError})
       setTimeout(() => setNotification(null), 5000)
   }
@@ -45,41 +45,34 @@ const App = () => {
       const user = await loginService.login({ username, password })
       window.localStorage.setItem('loggedBlogsAppUser', JSON.stringify(user))
       setUser(user)
-      showNotification(`Welcome back ${username}`, false)
+      showNotification(`Welcome back ${username}`, true)
       setUsername('')
       setPassword('')
       blogService.setToken(user.token)
 
       await getBlogs()
-    } catch {
-      const errorMsg = 'wrong username or password'
+    } catch (error) {
+      const errorMsg = error.response?.status === 500 ? 'Cannot connect to server' : 'wrong username or password'
       showNotification(errorMsg)
     }
   }
 
-  const handleNewBlogInputs = (event) => {
-    const { value, name } = event.target
-    setNewBlog(prev => ({...prev, [name]: value}))
-  }
-
-  const handleCreateBlog = async (event) => {
-    event.preventDefault()
+  const handleCreateBlog = async (newBlog) => {
     try {
       await blogService.createBlog(newBlog)
       blogFormRef.current.toggleVisibility()
       await getBlogs()
 
-      showNotification(`a new blog ${newBlog.title} by ${newBlog.author} added`, false)
-      setNewBlog({title: '', url: '', author: ''})
-    } catch {
-      const error = 'unable to create new blog'
-      showNotification(error)
+      showNotification(`a new blog ${newBlog.title} by ${newBlog.author} added`, true)
+    } catch (error) {
+      const errorMsg = error.response?.status === 500 ? 'Cannot connect to server' :  'unable to create new blog'
+      showNotification(errorMsg)
     }
   }
 
   const handleLogout = () => {
     window.localStorage.removeItem('loggedBlogsAppUser')
-    showNotification('logged out successfully', false)
+    showNotification('logged out successfully', true)
     setUser(null)
     setBlogs([])
   }
@@ -111,45 +104,6 @@ const App = () => {
       </form>
     </>
   )
-
-  const blogListForm = () => (
-    <>      
-      <h2>Create New</h2>
-      <form onSubmit={handleCreateBlog}>
-        <div>
-          <label>Title: 
-            <input 
-              type="text" 
-              name='title' 
-              onChange={handleNewBlogInputs}
-              value={newBlog.title} 
-            />
-            </label>
-        </div>
-        <div>
-          <label>Author: 
-            <input 
-              type="text" 
-              name='author' 
-              onChange={handleNewBlogInputs}
-              value={newBlog.author} 
-            />
-            </label>
-        </div>
-        <div>
-          <label>URL: 
-            <input 
-              type="text" 
-              name='url' 
-              onChange={handleNewBlogInputs}
-              value={newBlog.url} 
-            />
-            </label>
-        </div>
-        <button>Create</button>
-      </form>
-    </>
-  )
   
   const blogListRender = () => (
     <>
@@ -171,7 +125,7 @@ const App = () => {
             <h2>blogs</h2>
             <p>{user.name} is logged in <button onClick={handleLogout}>Log out</button></p>
             <Togglable buttonLabel="Create new blog" ref={blogFormRef}>
-              {blogListForm()}
+              <BlogForm createBlog={handleCreateBlog} />
             </Togglable>
             {blogListRender()}
           </>
