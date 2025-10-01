@@ -38,6 +38,7 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
         <div className='blog__info'>
           {blog.title} {blog.author}
           <button
+            className='view-btn'
             onClick={() => setVisibility(prev => !prev)}
           >
             {visibility ? 'hide' : 'view'}
