@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import Blog from './Blog'
 import userEvent from '@testing-library/user-event'
 
 describe('<Blog />', () => {
   let container
+  let addLike
 
   beforeEach(() => {
     const demoBlog = {
@@ -15,7 +16,9 @@ describe('<Blog />', () => {
       user: { name: 'demo name' }
     }
 
-    container = render(<Blog blog={demoBlog} />).container
+    addLike = vi.fn()
+
+    container = render(<Blog blog={demoBlog} addLike={addLike} />).container
   })
 
   test('displays only blog\'s title and author by default', () => {
@@ -32,7 +35,7 @@ describe('<Blog />', () => {
   test('displays url and author when button is clicked', async () => {
     const user = userEvent.setup()
 
-    const viewBtn = screen.getByText(/view/i)
+    const viewBtn = screen.getByRole('button', { name: /view/i })
     await user.click(viewBtn)
 
     const blogLikes = screen.getByText(/Likes: 5/i)
@@ -40,5 +43,18 @@ describe('<Blog />', () => {
 
     expect(blogLikes).toBeVisible()
     expect(blogUrl).toBeVisible()
+  })
+
+  test('calls event handler twice if like button clicked twice', async () => {
+    const user = userEvent.setup()
+
+    const viewBtn = screen.getByRole('button', { name: /view/i })
+    await user.click(viewBtn)
+
+    const likeBtn = screen.getByRole('button', { name: /like/i })
+    await user.click(likeBtn)
+    await user.click(likeBtn)
+
+    expect(addLike.mock.calls).toHaveLength(2)
   })
 })

@@ -105,11 +105,13 @@ const App = () => {
     </>
   )
 
-  const addLike = (blogId) => {
-    setBlogs(prev => prev.map(blog =>
-      blog.id === blogId
-        ? { ...blog, likes: blog.likes + 1 }
-        : blog
+  const addLike = async (blog) => {
+    await blogService.updateBlog({ ...blog, likes: blog.likes + 1 })
+
+    setBlogs(prev => prev.map(b =>
+      b.id === blog.id
+        ? { ...b, likes: b.likes + 1 }
+        : b
     ))
   }
 

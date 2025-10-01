@@ -14,11 +14,6 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
   }
   const InfoDisplay = { display: visibility ? '' : 'none' }
 
-  const handleLike =  async () => {
-    await blogService.updateBlog({ ...blog, likes: blog.likes + 1 })
-    addLike(blog.id)
-  }
-
   const handleRemove = async () => {
     if (!window.confirm(`Remove ${blog.title} by ${blog.author}?`)) return
 
@@ -46,7 +41,7 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
         </div>
         <div style={InfoDisplay} className='blog__extra-info'>
           <div>{blog.url}</div>
-          <div>Likes: {blog.likes} <button onClick={handleLike}>like</button></div>
+          <div>Likes: {blog.likes} <button onClick={() => addLike(blog)} className='like-btn'>like</button></div>
           <div>{blog.user.name}</div>
           <button onClick={handleRemove}>Remove</button>
         </div>
