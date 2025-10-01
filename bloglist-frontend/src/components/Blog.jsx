@@ -2,7 +2,7 @@ import { useState } from 'react'
 import blogService from '../services/blogs'
 
 const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
-  const [visiblity, setVisibility] = useState(false)
+  const [visibility, setVisibility] = useState(false)
 
   const blogStyle = {
     paddingTop: 10,
@@ -12,7 +12,7 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
     borderWidth: 1,
     marginBottom: 5
   }
-  const InfoDisplay = { display: visiblity ? '' : 'none' }
+  const InfoDisplay = { display: visibility ? '' : 'none' }
 
   const handleLike =  async () => {
     await blogService.updateBlog({ ...blog, likes: blog.likes + 1 })
@@ -34,16 +34,16 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
 
   return (
     <>
-      <div style={blogStyle}>
-        <div>
+      <div style={blogStyle} className='blog'>
+        <div className='blog__info'>
           {blog.title} {blog.author}
           <button
             onClick={() => setVisibility(prev => !prev)}
           >
-            {visiblity ? 'hide' : 'view'}
+            {visibility ? 'hide' : 'view'}
           </button>
         </div>
-        <div style={InfoDisplay}>
+        <div style={InfoDisplay} className='blog__extra-info'>
           <div>{blog.url}</div>
           <div>Likes: {blog.likes} <button onClick={handleLike}>like</button></div>
           <div>{blog.user.name}</div>
