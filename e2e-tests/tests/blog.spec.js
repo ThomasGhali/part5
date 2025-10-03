@@ -63,6 +63,20 @@ describe('Blog app', () => {
 
         await expect(blogContainer.getByText('Likes: 1')).toBeVisible()
       })
+
+      test('the blog can be removed', async ({ page }) => {
+        const blogContainer = page.getByText('Cool Adventure unknown').locator('..')
+        
+        await blogContainer.getByRole('button', { name: 'view' }).click()
+        
+        // confirm comming dialog
+        page.once('dialog', dialog => dialog.accept())
+
+        await blogContainer.getByRole('button', { name: 'Remove' }).click()
+
+        await expect(blogContainer).not.toBeVisible()
+        await expect(page.getByText('Blog deleted')).toBeVisible()
+      })
     })
   })
 })
