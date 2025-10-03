@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test --project=chromium"
+    "test": "playwright test --project=chromium",
+    "test:gen": "npx playwright codegen http://localhost:5173/"
   },
   "keywords": [],
   "author": "",

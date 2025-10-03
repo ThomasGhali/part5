@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith } = require('./helper')
+const { loginWith, createBlog } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -45,15 +45,24 @@ describe('Blog app', () => {
     })
 
     test('a new blog can be created', async ({ page }) => {
-        await page.getByRole('button', { name: 'Create new blog' }).click();
+      await createBlog(page, 'Cool Adventure', 'unknown adventurer', 'www.outdoor-guy.outside')
+      
+      await expect(page.getByText('Cool Adventure unknown adventurer')).toBeVisible();
+    })
 
-        await page.getByRole('textbox', { name: 'Title:' }).fill('Cool Adventure');
-        await page.getByRole('textbox', { name: 'Author:' }).fill('unknown adventurer');
-        await page.getByRole('textbox', { name: 'URL:' }).fill('www.outdoor-guy.outside');
+    describe('When a blog is created', () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(page, 'Cool Adventure', 'unknown adventurer', 'www.outdoor-guy.outside')
+      })
 
-        await page.getByRole('button', { name: 'Create' }).click();
+      test('the blog can be liked', async ({ page }) => {
+        const blogContainer = page.getByText('Cool Adventure unknown').locator('..')
         
-        await expect(page.getByText('Cool Adventure unknown adventurer')).toBeVisible();
+        await blogContainer.getByRole('button', { name: 'view' }).click()
+        await blogContainer.getByRole('button', { name: 'like' }).click()
+
+        await expect(blogContainer.getByText('Likes: 1')).toBeVisible()
+      })
     })
   })
 })
