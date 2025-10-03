@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react"
-import { test, vi, describe, expect } from "vitest"
-import BlogForm from "./BlogForm"
-import userEvent from "@testing-library/user-event"
+import { render, screen } from '@testing-library/react'
+import { test, vi, describe, expect } from 'vitest'
+import BlogForm from './BlogForm'
+import userEvent from '@testing-library/user-event'
 
 describe('<BlogForm />', () => {
   const demoBlog = {

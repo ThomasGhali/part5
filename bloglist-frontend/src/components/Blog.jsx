@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import blogService from '../services/blogs'
 
-const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
+const Blog = ({ blog, setBlogs, addLike, showNotification, loggedUser }) => {
   const [visibility, setVisibility] = useState(false)
 
   const blogStyle = {
@@ -43,7 +43,7 @@ const Blog = ({ blog, setBlogs, addLike, showNotification }) => {
           <div>{blog.url}</div>
           <div>Likes: {blog.likes} <button onClick={() => addLike(blog)} className='like-btn'>like</button></div>
           <div>{blog.user.name}</div>
-          <button onClick={handleRemove}>Remove</button>
+          {loggedUser === blog.user.name && <button onClick={handleRemove}>Remove</button>}
         </div>
       </div>
     </>

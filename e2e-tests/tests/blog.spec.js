@@ -1,4 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
+const { loginWith } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -26,27 +27,33 @@ describe('Blog app', () => {
 
   describe('Login', () => {
     test('succeeds with correct credentials', async ({ page }) => {
-      const username = page.getByLabel(/username/i)
-      const password = page.getByLabel(/password/i)
-      const loginBtn = page.getByRole('button', { name: /log in/i})
-
-      await username.fill('tom')
-      await password.fill('1234')
-      await loginBtn.click()
+      await loginWith(page, 'tom', '1234')
 
       await expect(page.getByText(/is logged in/i)).toBeVisible()
     })
 
     test('fails with wrong credentials', async ({ page }) => {
-      const username = page.getByLabel(/username/i)
-      const password = page.getByLabel(/password/i)
-      const loginBtn = page.getByRole('button', { name: /log in/i})
-
-      await username.fill('tom')
-      await password.fill('wrong password')
-      await loginBtn.click()
+      await loginWith(page, 'tom', 'wrong password')
 
       await expect(page.getByText(/wrong username or password/i)).toBeVisible()
+    })
+  })
+
+  describe('When logged in', () => {
+    beforeEach(async ({ page }) => {
+      await loginWith(page, 'tom', '1234')
+    })
+
+    test('a new blog can be created', async ({ page }) => {
+        await page.getByRole('button', { name: 'Create new blog' }).click();
+
+        await page.getByRole('textbox', { name: 'Title:' }).fill('Cool Adventure');
+        await page.getByRole('textbox', { name: 'Author:' }).fill('unknown adventurer');
+        await page.getByRole('textbox', { name: 'URL:' }).fill('www.outdoor-guy.outside');
+
+        await page.getByRole('button', { name: 'Create' }).click();
+        
+        await expect(page.getByText('Cool Adventure unknown adventurer')).toBeVisible();
     })
   })
 })

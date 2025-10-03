@@ -123,6 +123,7 @@ const App = () => {
         {sortBlogs.map(blog =>
           <Blog
             key={blog.id}
+            loggedUser={user.name}
             blog={blog}
             addLike={addLike}
             showNotification={showNotification}
