@@ -74,8 +74,30 @@ describe('Blog app', () => {
 
         await blogContainer.getByRole('button', { name: 'Remove' }).click()
 
-        await expect(blogContainer).not.toBeVisible()
         await expect(page.getByText('Blog deleted')).toBeVisible()
+        await expect(blogContainer).toHaveCount(0)
+      })
+
+      test('its remove button can only be seen by its creator', async ({ page, request }) => {
+        // blog's creator logout
+        await page.getByRole('button', { name: 'Log out' }).click()
+
+        await request.post('http://localhost:3001/api/users', {
+          data: {
+            username: 'ben',
+            name: 'Benyamin',
+            password: '1234'
+          }
+        })
+        
+        // different user login
+        await loginWith(page, 'ben', '1234')
+
+        // blog wrapper
+        const blogContainer = page.getByText('Cool Adventure unknown').locator('..')
+        
+        await blogContainer.getByRole('button', { name: 'view' }).click()
+        await expect(blogContainer.getByRole('button', { name: 'Remove' })).not.toBeVisible()
       })
     })
   })
