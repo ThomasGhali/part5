@@ -41,7 +41,7 @@ const Blog = ({ blog, setBlogs, addLike, showNotification, loggedUser }) => {
         </div>
         <div style={InfoDisplay} className='blog__extra-info'>
           <div>{blog.url}</div>
-          <div>Likes: {blog.likes} <button onClick={() => addLike(blog)} className='like-btn'>like</button></div>
+          <div><span className='likes-count'>Likes: {blog.likes}</span> <button onClick={() => addLike(blog)} className='like-btn'>like</button></div>
           <div>{blog.user.name}</div>
           {loggedUser === blog.user.name && <button onClick={handleRemove}>Remove</button>}
         </div>
