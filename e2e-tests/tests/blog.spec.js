@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog } = require('./helper')
+const { loginWith, createBlog, addLikes, viewBlogContent } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -69,7 +69,7 @@ describe('Blog app', () => {
         
         await blogContainer.getByRole('button', { name: 'view' }).click()
         
-        // confirm comming dialog
+        // confirm coming dialog
         page.once('dialog', dialog => dialog.accept())
 
         await blogContainer.getByRole('button', { name: 'Remove' }).click()
@@ -99,6 +99,39 @@ describe('Blog app', () => {
         await blogContainer.getByRole('button', { name: 'view' }).click()
         await expect(blogContainer.getByRole('button', { name: 'Remove' })).not.toBeVisible()
       })
+    })
+
+    test('multiple blogs are ordered by likes (desc)', async ({ page }) => {
+      let blog
+
+      // create blog 1 with 0 likes
+      await createBlog(page, 'Cool Adventure', 'unknown adventurer', 'www.outdoor-guy.outside') // 3rd blog(order): 0 likes
+      
+      // create blog 2 with 1 likes
+      await createBlog(page, 'Top 5 Places to go', 'Ryan hali', 'www.blogs.fake') // 2nd blog(order): 1 likes
+
+      blog = page.locator('.blog').filter({ hasText: 'Top 5 Places to go' })
+      await blog.locator('.view-btn').click()
+
+      await blog.locator('.like-btn').click()
+
+      // create blog 3 with 2 likes
+      await createBlog(page, 'Learning Spanish', 'Christian Royn', 'www.blogs2.fake') // 1st blog(order): 2 likes
+
+      blog = page.locator('.blog').filter({ hasText: 'Learning Spanish' })
+      await blog.locator('.view-btn').click()
+
+      await blog.locator('.like-btn').click()
+      await expect(blog).toContainText('Likes: 1')
+
+      await blog.locator('.like-btn').click()
+      await expect(blog).toContainText('Likes: 2')
+
+      const blogWrapper = page.locator('.blog__extra-info')
+
+      await expect(blogWrapper.nth(0)).toContainText('Likes: 2')
+      await expect(blogWrapper.nth(1)).toContainText('Likes: 1')
+      await expect(blogWrapper.nth(2)).toContainText('Likes: 0')
     })
   })
 })
